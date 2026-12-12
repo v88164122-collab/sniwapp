@@ -25,6 +25,7 @@ jobs:
               settings:
                 INFOPLIST_GENERATION_MODE: GeneratedFile
                 GENERATE_INFOPLIST_FILE: YES
+                INFOPLIST_KEY_UILaunchScreen_Generation: YES
                 PRODUCT_BUNDLE_IDENTIFIER: com.custom.snowapp
           EOF
           xcodegen generate
