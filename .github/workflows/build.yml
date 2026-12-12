@@ -1,0 +1,35 @@
+name: Build Unsigned IPA
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode Project & Build IPA
+        run: |
+          brew install xcodegen
+          cat << 'EOF' > project.yml
+          name: SnowApp
+          options:
+            bundleIdPrefix: com.custom
+          targets:
+            SnowApp:
+              type: application
+              platform: iOS
+              deploymentTarget: "16.0"
+              sources: [SnowApp]
+              settings:
+                INFOPLIST_GENERATION_MODE: GeneratedFile
+                GENERATE_INFOPLIST_FILE: YES
+                PRODUCT_BUNDLE_IDENTIFIER: com.custom.snowapp
+          EOF
+          xcodegen generate
+          xcodebuild -project SnowApp.xcodeproj -scheme SnowApp -configuration Release -sdk iphoneos CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=build
+          mkdir -p Payload
+          cp -r build/SnowApp.app Payload/
+          zip -r SnowApp.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SnowApp-IPA
+          path: SnowApp.ipa
